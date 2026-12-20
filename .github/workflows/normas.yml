@@ -1,0 +1,35 @@
+name: normas
+
+# Normas de Isidro que comprueba el CI (panel de normas, 18 dic 2026).
+# Plantilla en liberathio/Claude-Sync: docs/encargos/2026-12-18-ci-normas/.
+#   N08: el estado de Claude (.claude/settings.local.json, .claude/worktrees/) no entra en git.
+#   N57/N58: toda llamada a un LLM pasa por LiteLLM y los modelos van por alias.
+#            Para una línea legítima: comentario `litellm-allowed: <motivo>`.
+# Solo bash y git: sin instalar dependencias.
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  normas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Estado de Claude fuera de git (N08)
+        run: |
+          for f in .claude/settings.local.json .claude/worktrees/x; do
+            if ! git check-ignore -q "$f"; then
+              echo "::error::$f no está en .gitignore. Añade .claude/ (o .claude/settings.local.json y .claude/worktrees/)."
+              exit 1
+            fi
+          done
+
+      - name: LLM por LiteLLM (N57, N58)
+        run: bash scripts/ci/check-litellm.sh .
