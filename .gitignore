@@ -5,3 +5,7 @@ coverage/
 
 # dist/ is intentionally NOT ignored — committed so consumers can install
 # via `pnpm add github:liberathio/thio-llm-client` without a build step.
+
+# Estado local de Claude Code (normas, 18 dic 2026)
+.claude/settings.local.json
+.claude/worktrees/
